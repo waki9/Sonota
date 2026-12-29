@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#100f32">
+<title>星よみの森 ｜ カード占い</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{color-scheme:dark;--ivory:#fff5df;--gold:#f8d89a;--fine:#ebce9855;--blue:#161437;--h:1vh;--serif:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif CJK JP","Noto Serif JP",serif;--sans:"Hiragino Sans","Yu Gothic",system-ui,sans-serif}
+@supports(height:100dvh){:root{--h:1dvh}}
+body{margin:0;color:var(--ivory);background:#0a0b23;font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;touch-action:manipulation}
+button{color:inherit;font:inherit;cursor:pointer;touch-action:manipulation;background:none;border:0;padding:0;user-select:none;-webkit-user-select:none;border-radius:100px}
+button:focus-visible{outline:3px solid #fff3c5;outline-offset:4px}
+svg{display:block;max-width:100%;flex:none}
+[hidden]{display:none!important}
+#sky,#stars,#mist{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#sky{overflow:hidden;background:linear-gradient(#0c0f32,#2d275e 48%,#965c9d 76%,#17102e);z-index:-2}
+#sky>svg{height:100%;width:100%}
+#stars i{position:absolute;background:#fffcec;height:3px;width:3px;box-shadow:0 0 7px 1px #ffeec5;border-radius:50%;animation:glint 3.6s ease-in-out infinite alternate}
+#mist{background:radial-gradient(ellipse at center,transparent 50%,#0b072e30 100%)}
+@keyframes glint{from{opacity:.12;transform:scale(.6)}to{opacity:.93;transform:scale(1.12)}}
+.page{position:relative;z-index:1;min-height:calc(100 * var(--h));display:flex;flex-direction:column;padding:env(safe-area-inset-top) max(env(safe-area-inset-right),env(safe-area-inset-left)) env(safe-area-inset-bottom)}
+header,.row,.btn,.icon,.tabs,.intro,.faceup,.ritual,.tag,.bookhead,.fortune,.luck,.new,.subtitle{display:flex;align-items:center;justify-content:center}
+header{width:100%;padding:clamp(10px,2.3vh,30px) clamp(14px,3.5vw,70px) 0;justify-content:space-between;gap:8px;position:relative;z-index:5}
+#date{font:500 clamp(14px,1.65vw,19px) var(--serif);letter-spacing:.09em;gap:10px}
+#date svg{color:var(--gold);width:32px}
+.tools{gap:12px}
+.btn,.icon,.tabs{background:#141233a3;border:1px solid var(--fine);box-shadow:0 3px 16px #09092133,inset 0 1px #ffffff09;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.btn,.icon{min-height:46px;padding:0 21px;gap:9px;font-size:15px;letter-spacing:.045em;transition:.2s}
+.btn svg,.tabs svg{width:20px;height:20px}
+.btn svg,.icon svg{color:var(--gold)}
+#bookBtn{padding:0 15px}
+#total{font:15px Georgia,serif;color:var(--gold);letter-spacing:.08em}
+.icon{width:46px;padding:0;font:23px Georgia,serif;color:var(--gold)}
+.btn:active,.icon:active{transform:scale(.96)}
+main{flex:1;display:flex;align-items:center;justify-content:center;min-width:0}
+.ritual{--cw:min(23vw,calc(27 * var(--h)),265px);width:100%;flex-direction:column;padding:0 0 clamp(22px,5vh,75px);gap:clamp(16px,3.4vh,46px)}
+.intro{flex-direction:column;gap:clamp(10px,1.8vh,22px);text-align:center}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-family:var(--serif);font-weight:600}
+h1{font-size:clamp(40px,min(8.2vw,8.4vh),98px);line-height:1.28;letter-spacing:.14em;padding-left:.14em;color:#ffe9b1;text-shadow:0 0 29px #ffb24f60,0 2px 6px #100c32}
+h1 small{font-size:.72em}
+.twin{width:clamp(30px,6vw,88px);color:#ffdf93}
+.twin:last-child{transform:scaleX(-1)}
+.tabs{padding:5px;gap:3px;border-radius:40px;background:#100e32ad}
+.tabs button{display:flex;align-items:center;justify-content:center;gap:.45em;min-height:44px;padding:0 clamp(13px,2vw,32px);white-space:nowrap;letter-spacing:.07em;font-size:clamp(15px,1.6vw,18px);transition:background .2s,color .2s}
+.tabs button[aria-pressed=true],.primary{background:linear-gradient(110deg,#ffeeba,#f6cd88);color:#36254b;box-shadow:0 2px 10px #ffd69138,inset 0 1px #fffbd0;font-weight:600}
+.deck{position:relative;display:flex;justify-content:center;align-items:center;gap:calc(var(--cw)*.155);padding:calc(var(--cw)*.04) 0 calc(var(--cw)*.20);width:100%;perspective:1250px;isolation:isolate}
+.slot{width:var(--cw);flex:none;--angle:0deg;--drop:0%;transform:translateY(var(--drop)) rotate(var(--angle));position:relative}
+.slot:first-child{--angle:-9deg;--drop:10%}
+.slot:last-child{--angle:9deg;--drop:10%}
+.tarot{display:block;width:100%;aspect-ratio:216/346;position:relative;border-radius:7%/4.4%;box-shadow:0 19px 28px -8px #0505238c,0 3px 3px #140c28b3;transition:transform .28s,box-shadow .28s;transform-style:preserve-3d;-webkit-touch-callout:none}
+.tarot svg{width:100%;height:100%;border-radius:inherit}
+.tarot:active{transform:translateY(-4%) scale(1.02)}
+@media(hover:hover){.tarot:hover{transform:translateY(-5%);box-shadow:0 0 28px #ffd58370,0 20px 35px #130b31a8}.btn:not(.primary):hover,.icon:hover,.tabs button[aria-pressed=false]:hover{background:#443569}}
+.guide{display:flex;flex-direction:column;gap:clamp(12px,2.6vh,28px);align-items:center;position:relative;text-align:center}
+.guide p{font:600 clamp(17px,2.2vw,25px)/1.6 var(--serif);letter-spacing:.13em;text-shadow:0 2px 8px #160e34,0 1px 3px #0d0827}
+.guide .btn{background:#140f33bf;min-width:164px}
+.busy{pointer-events:none}
+.faceup{width:min(94%,960px);gap:clamp(24px,5vw,74px);margin:22px auto 40px;animation:entry .5s ease-out}
+@keyframes entry{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:none}}
+.illustration{width:35%;max-width:315px;position:relative;flex:none;filter:drop-shadow(0 14px 24px #0d0a31aa)}
+.illustration svg{width:100%}
+.new{position:absolute;z-index:1;background:#ffdfa1;color:#442555;right:-12px;top:6%;padding:4px 12px;font-size:14px;font-weight:700;letter-spacing:.08em;border-radius:20px;box-shadow:0 4px 14px #140d2c50;transform:rotate(7deg)}
+.reading{width:min(52%,464px);text-align:center;padding:clamp(21px,3.1vw,38px);border-radius:24px;border:1px solid #ffd59961;background:linear-gradient(164deg,#201b4ff5,#16112eef);box-shadow:inset 0 0 40px #70599c23,0 18px 44px #0a062e55;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.tag,.subtitle{color:var(--gold);font-size:15px;letter-spacing:.16em;gap:10px}
+.reading h2{font-size:clamp(26px,3.5vw,40px);letter-spacing:.09em;margin:7px 0 4px}
+.fortune{gap:6px;color:#ffdb8d;margin:0 0 16px}
+.fortune svg{width:22px;filter:drop-shadow(0 0 6px #ffc85255)}
+.fortune .dim{opacity:.18;filter:none}
+#message{font:500 clamp(17px,1.8vw,20px)/1.87 var(--serif);text-align:left;letter-spacing:.04em}
+.luck{justify-content:space-evenly;gap:10px;border-block:1px solid var(--fine);padding:15px 0;margin:20px 0 14px}
+.luck>div{flex:1}.luck>div+div{border-left:1px solid var(--fine)}
+.luck small{color:#ddcdef;display:block;font-size:13px;margin-bottom:5px}
+.luck strong{display:flex;align-items:center;justify-content:center;gap:7px;font:600 18px var(--serif)}
+.dot{width:16px;height:16px;border-radius:100%;border:1px solid #ffffff9e}
+#quest{text-align:left;line-height:1.75;font-size:16px}
+#quest b{display:block;color:var(--gold);font-weight:500;font-size:14px;letter-spacing:.06em}
+.actions{gap:10px;margin-top:22px}.actions button{flex:1;padding:0 9px;min-height:49px;white-space:nowrap}
+#spirit:focus{outline:none}
+dialog{width:min(92vw,650px);max-height:86vh;max-height:86dvh;padding:0;color:var(--ivory);background:#191638;border-radius:24px;border:1px solid #f8d89a88;box-shadow:0 16px 60px #0007;overscroll-behavior:contain}
+dialog::backdrop{background:#080921c2;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.bookhead{padding:16px 23px;justify-content:space-between;background:#201d43;position:sticky;top:0;z-index:2;border-bottom:1px solid var(--fine)}
+.bookhead h2{font-size:23px;letter-spacing:.08em}
+#content{padding:20px 24px 28px;line-height:1.9}
+#content p+p{margin-top:.8em}
+#content b,.counter{color:var(--gold)}
+.album{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 14px}
+.album button{border-radius:10px;font-size:14px;line-height:1.5}
+.album svg{width:100%;margin-bottom:6px}
+.album button:disabled{color:#c5bade;cursor:default}
+.album button:disabled svg{opacity:.48}
+.counter{margin-bottom:14px;text-align:center}
+.detail{display:flex;align-items:center;gap:24px}
+.detail>svg{width:38%}
+.detail h3{font-size:25px;margin-bottom:5px}
+.detail .btn{margin-top:16px}
+.feedback{font-size:14px;color:#e7d4ff;text-align:center;margin-top:16px}
+@media(max-aspect-ratio:9/10){
+.ritual{--cw:min(26vw,calc(22 * var(--h)));gap:clamp(28px,5vh,78px);padding-bottom:9vh}
+.intro{gap:3vh}
+h1{font-size:9vw}
+.guide p{font-size:3.2vw}
+.faceup{flex-direction:column;gap:16px;margin:15px auto 30px}
+.illustration{width:min(38vw,22vh,235px)}
+.reading{width:min(90%,530px);padding:24px 30px}
+}
+@media(max-width:600px){
+header{padding:14px 14px 0}
+.tools{gap:7px}#date{font-size:14px;gap:6px;letter-spacing:.02em}#date svg{width:23px}
+#bookBtn{padding:0 11px;gap:6px;font-size:14px}#total{font-size:13px}.icon{width:44px;min-height:44px}
+.ritual{--cw:26.4vw;gap:clamp(24px,5vh,46px);padding:24px 0 8vh}
+.intro{gap:3.4vh}h1{font-size:10.5vw}
+.tabs{gap:1px;padding:4px}
+.tabs button{min-width:21.2vw;padding:0 5px;font-size:14px;letter-spacing:.03em}
+.tabs svg{display:none}
+.guide p{font-size:clamp(16px,4.6vw,20px);letter-spacing:.05em}
+.guide{gap:3vh}
+.faceup{flex-direction:column;gap:14px}
+.reading{width:100%;padding:18px 19px}
+.reading h2{font-size:26px;margin:2px 0}.tag{font-size:14px}
+.illustration{width:min(33vw,19vh)}
+.luck{margin:13px 0 10px;padding:10px 0}.luck small{font-size:12px}.luck strong{font-size:16px}
+#message{font-size:16px;line-height:1.7}.fortune{margin-bottom:10px}.fortune svg{width:18px}
+.actions{margin-top:15px}.actions button{font-size:14px}
+.album{grid-template-columns:repeat(3,1fr);gap:12px 9px}.album button{font-size:13px}
+#content{padding:16px}.bookhead{padding:12px 16px}.bookhead h2{font-size:20px}
+.detail{flex-direction:column;gap:12px}.detail>svg{width:min(48%,168px)}
+}
+@media(max-height:680px) and (orientation:landscape){
+header{padding-top:7px}.ritual{--cw:25vh;gap:12px;padding-bottom:15px}
+h1{font-size:6.6vh}.intro{gap:9px}.tabs{padding:2px}.tabs button{min-height:39px}
+.guide{gap:7px}.guide p{font-size:17px}.guide .btn{min-height:40px}
+#date{font-size:14px}.reading{padding:16px;width:56%}
+.reading h2{font-size:26px}.luck{padding:9px 0;margin:12px 0}
+.actions{margin-top:12px}.faceup{margin:10px auto 26px}.illustration{width:31%}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#musicBtn{flex:none;position:relative}
+#musicBtn svg{width:23px; height:23px}
+#musicBtn.playing{background:#ffe5ac;border-color:#ffe5ac}
+#musicBtn.playing svg{color:#30204d}
+#musicBtn.playing:after{content:"";position:absolute;right:0;top:0;background:#8df8db;width:10px;height:10px;border-radius:100%;border:2px solid #211b47}
+.soundrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0}
+.soundrow label{flex:1;min-width:0}
+#volume{width:100%;accent-color:#ffe3a1;min-height:42px;margin:0;display:block}
+#songname{overflow-wrap:anywhere;margin:4px 0;font-size:16px}
+#soundInfo{font-size:14px;color:#ded2f9;margin-top:9px}
+.soundbuttons{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
+.soundbuttons .btn{margin:0;flex:1;white-space:nowrap;padding:0 13px;min-height:48px}
+.soundbuttons .btn:disabled{opacity:.48;cursor:default}
+#fxToggle{min-width:96px}
+#saveGame{width:100%;margin-top:14px}
+#soundPanel hr{border:0;border-top:1px solid var(--fine);margin:8px 0 14px}
+#musicfile{display:none}
+@media(max-width:400px){#date svg{display:none}#date{font-size:13px;white-space:nowrap}#bookBtn{padding:0 9px}.tools{gap:5px}}
+@media(max-width:362px){#total{display:none}header{padding-inline:10px}#bookBtn svg{display:none}}
+</style>
+</head>
+<body>
+<div id="sky" aria-hidden="true"></div><div id="stars" aria-hidden="true"></div><div id="mist" aria-hidden="true"></div>
+<div class="page">
+<header>
+<div id="date" class="row"></div>
+<div class="tools row"><button class="icon" id="musicBtn" aria-label="音楽と効果音の設定" title="音楽と効果音"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5L21 2V16A4 3 0 1 1 19 13.4V7L10 9V19A4 3 0 1 1 8 16.4Z"/></svg></button><button class="btn" id="bookBtn"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linejoin="round"><path d="M2 4Q7 2 12 6Q17 2 22 4V20Q17 18 12 22Q7 18 2 20ZM12 6V22M5 8Q7 7 9 9M15 9Q17 7 19 8"/></svg>図鑑<span id="total"></span></button><button class="icon" id="help" aria-label="遊び方">?</button></div>
+</header>
+<main>
+<section class="ritual" id="ritual" aria-label="カード占い">
+<div class="intro">
+<div class="row" id="title"><h1>星よみ<small>の</small>森</h1></div>
+<div class="tabs" id="themes" role="group" aria-label="占うテーマ"></div>
+</div>
+<div class="deck" id="deck"></div>
+<div class="guide"><p id="hint" aria-live="polite">心ひかれるカードを１枚選んでね</p>
+<button class="btn" id="shuffle"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="1.8"><path d="M3 6H6Q8 6 10 9M14 15Q16 18 18 18H22M19 15L22 18L19 21M3 18H5C11 18 13 6 18 6H22M19 3L22 6L19 9"/></svg>シャッフル</button></div>
+</section>
+<section class="faceup" id="result" aria-label="占いの結果" hidden>
+<div class="illustration" id="picture"></div>
+<div class="reading">
+<div id="topic" class="tag"></div>
+<h2 id="spirit" tabindex="-1"></h2>
+<div id="rating" class="fortune" role="img"></div>
+<p id="message"></p>
+<div id="luck" class="luck"></div>
+<p id="quest"></p>
+<div class="actions row"><button id="collect" class="btn">図鑑を見る</button><button class="btn primary" id="again">もう一度占う</button></div>
+</div>
+</section>
+</main>
+</div>
+<dialog id="modal" aria-labelledby="mtitle"><div class="bookhead"><h2 id="mtitle"></h2><button class="icon" id="close" aria-label="閉じる">×</button></div><div id="content"></div><input id="musicfile" type="file" accept="audio/*,.mp3,.m4a,.wav,.aac,.ogg"></dialog>
+<audio id="bgm" loop preload="none" playsinline></audio>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const seq=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+const group=(t,d)=>'<g transform="'+t+'">'+d+'</g>';
+function spark(x,y,r,c='#ffe8ae'){return '<path fill="'+c+'" d="M'+x+' '+(y-r)+'q0 '+r+' '+(r*.73)+' '+r+'q-'+(r*.73)+' 0 -'+(r*.73)+' '+r+'q0 -'+r+' -'+(r*.73)+' -'+r+'q'+(r*.73)+' 0 '+(r*.73)+' -'+r+'"/>'}
+function dot(x,y,r,fill){return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'"/>'}
+function rng(seed){return ()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)}
+function sky(w,h){
+let random=rng(5128),s=Math.min(w,h);
+let str='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none"><defs><linearGradient id="night" x2="0" y2="1"><stop stop-color="#090c29"/><stop offset=".35" stop-color="#25245d"/><stop offset=".66" stop-color="#66549b"/><stop offset=".81" stop-color="#c381ad"/><stop offset=".95" stop-color="#ffbf9c"/></linearGradient><radialGradient id="aura"><stop stop-color="#faa5d3" stop-opacity=".38"/><stop offset="1" stop-color="#9b75ee" stop-opacity="0"/></radialGradient><linearGradient id="tail"><stop stop-color="#dcb6ff" stop-opacity="0"/><stop offset="1" stop-color="#ffefc6"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#night)"/>';
+str+='<ellipse cx="30%" cy="54%" rx="40%" ry="52%" fill="url(#aura)"/><ellipse cx="88%" cy="41%" rx="32%" ry="32%" fill="url(#aura)" opacity=".42"/>';
+str+=seq(Math.ceil(w*h/2100),i=>dot(Math.round(random()*w),Math.round(random()*h*.85),(.35+random()**4*1.35).toFixed(2),['#b6cafa','#fff5d5','#ffdebb','#afa1de'][i%4]));
+for(let i=0;i<21;i++)str+=spark(random()*w,random()*h*.76,2+random()*4);
+for(let [x,y,l] of [[.72,.19,.18],[.13,.37,.12],[.85,.58,.076]]){
+str+=group('translate('+x*w+' '+y*h+') rotate(151)', '<path fill="url(#tail)" d="M-'+l*w+' 0L0 -1.2V1Z"/>'+dot(0,0,2,'#fff7dd')+spark(0,0,6))}
+for(let [x,y,k,pts] of [[.024,.15,1,[[0,36],[51,49],[79,11],[129,23],[144,75],[190,105]]],[.99,.28,-1,[[0,95],[45,79],[56,25],[108,9],[98,55],[45,79],[84,122],[162,140]]]]){
+str+=group('translate('+x*w+' '+y*h+') scale('+k*w/1280+' '+w/1280+')','<polyline points="'+pts.map(a=>a.join(',')).join(' ')+'" stroke="#e2d6fc" stroke-width=".95" fill="none" opacity=".45"/>'+pts.map(([a,b],i)=>dot(a,b,6,'#fff1cd25')+dot(a,b,2.2,'#fff4df')+(i%2===1?spark(a,b,8):'')).join(''))}
+let ridge=(x,i)=>h*(.84+.051*i-.17*Math.pow(Math.abs(2*x-1),1.5)+.032*Math.sin(19*x+i*5)+.018*Math.cos(29*x+3*i));
+for(let i=0;i<4;i++){
+let fill=['#64518e','#3c386c','#25224e','#100f2e'][i];
+let path='M0 '+h;
+for(let j=0;j<=90;j++)path+='L'+Math.round(w*j/90)+' '+Math.round(ridge(j/90,i)+random()*7);
+str+='<path d="'+path+'L'+w+' '+h+'Z" fill="'+fill+'"/>';
+if(i===0)continue;
+let tree='<path d="M0 -100L-7 -74L-4 -76L-12 -56L-7 -58L-17 -36L-11 -39L-22 -12L-3 -19L-2 0H2L3 -19L22 -12L11 -39L17 -36L7 -58L12 -56L4 -76L7 -74Z" fill="'+fill+'"/>';
+str+=seq(Math.ceil(w/6),j=>{let x=random(),v=h*(.02+.045*random()+.085*i*Math.pow(Math.abs(2*x-1),5)*random())/100;return group('translate('+Math.round(w*x)+' '+Math.round(ridge(x,i)+10)+') scale('+v.toFixed(3)+')',tree)});
+}
+str+=seq(30,i=>dot(random()*w,(.79+random()*.21)*h,random()*1.5+.45,'#f7c382'));
+return str+'</svg>'
+}
+
+const gold='#f9d696',light='#fff3bd',ink='#282143';
+const starPath='M0 -36L8 -11L27 -26L13 -7L37 0L13 7L27 26L8 11L0 36L-8 11L-27 26L-13 7L-37 0L-13 -7L-27 -26L-8 -11Z';
+function emblem(n){
+if(n===0)return '<path d="M7 -34A35 35 0 1 0 31 21A32 32 0 0 1 7 -34Z" fill="'+light+'"/><path d="M-13 -28Q-39 -5 -17 20" stroke="#d49465" fill="none"/>'+spark(15,-8,14)+spark(29,-21,5)+spark(3,4,4);
+if(n===1)return seq(16,i=>group('rotate('+i*22.5+')','<path fill="'+(i%2?gold:light)+'" d="M-3 -23L0 -'+(i%2?32:40)+'L3 -23Z"/>'))+dot(0,0,20,light)+dot(0,0,16,'#f4b665')+dot(-2,-2,14,'#ffdb83')+'<path d="M-7 1q3 5 5 0M2 1q3 5 5 0" stroke="#a86147" stroke-width="1.6" fill="none"/>';
+return '<path d="'+starPath+'" fill="'+light+'"/><path d="M0 -30V0L6 -7ZM0 30V0L-6 7ZM-31 0H0L-8 -5ZM31 0H0L8 5Z" fill="#d58858"/>'+dot(0,0,4,'#bb6683')+spark(21,-32,5)+spark(-25,31,5)
+}
+function branch(){
+let path='<path d="M0 0Q-5 -21 12 -45" fill="none" stroke="'+gold+'" stroke-width="1.15"/>';
+for(let j=0;j<5;j++)path+=group('translate('+(j*j*.45)+' '+(-5-8*j)+') rotate('+(j%2?63:-35)+')','<path fill="'+gold+'" d="M0 0Q-6 -6 1 -13Q5 -7 0 0"/>');
+return path
+}
+function ring(x,y,r,c,width=1){return '<circle fill="none" stroke="'+c+'" stroke-width="'+width+'" cx="'+x+'" cy="'+y+'" r="'+r+'"/>'}
+function art(kind,id,pet=-1){
+let rand=rng(447+kind),front=pet!==-1;
+let colors=[['#131841','#4a4a98','#25205d'],['#251343','#92518c','#442462'],['#121740','#305990','#1b2d65']][kind];
+if(front)colors=[['#19234a','#548fa3','#255271'],['#391547','#ac5472','#733962'],['#211646','#7768bf','#3b2a77'],['#15364b','#458e86','#265468']][pet%4];
+let c='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 216 346" aria-hidden="true"><defs><radialGradient id="g'+id+'" r=".64"><stop stop-color="'+colors[1]+'"/><stop offset=".63" stop-color="'+colors[2]+'"/><stop offset="1" stop-color="'+colors[0]+'"/></radialGradient><linearGradient id="e'+id+'" x1="0" x2="1" y2="1"><stop stop-color="#fff6bf"/><stop offset=".23" stop-color="#e2aa67"/><stop offset=".5" stop-color="#ffe7a1"/><stop offset=".79" stop-color="#bc7e56"/><stop offset="1" stop-color="#ffe5a3"/></linearGradient></defs>';
+c+='<rect x="1.5" y="1.5" width="213" height="343" rx="15" fill="url(#g'+id+')" stroke="url(#e'+id+')" stroke-width="3"/><rect x="8" y="8" width="200" height="330" rx="10" fill="none" stroke="'+gold+'" opacity=".72"/>';
+c+=seq(115,i=>dot(15+rand()*186,16+rand()*313,rand()*.86+.3,i%2?'#ffefbd99':'#fffaff66'));
+c+='<path d="M37 14H179Q180 36 202 37V309Q180 310 179 332H37Q36 310 14 309V37Q36 36 37 14Z" fill="none" stroke="'+gold+'"/>';
+let corner='<path d="M16 31Q31 31 31 16M14 66Q32 34 55 22" stroke="#efc378" stroke-width=".85" fill="none"/>'+spark(20,20,7)+group('translate(17 63) rotate(24) scale(.8)',branch());
+c+=corner+group('translate(216 0) scale(-1 1)',corner)+group('translate(0 346) scale(1 -1)',corner)+group('translate(216 346) scale(-1 -1)',corner);
+let arch=ring(108,168,83,gold,.95)+ring(108,168,78,'#f4cc8366')+'<path d="M45 113Q87 88 108 42Q129 88 171 113" stroke="'+gold+'" fill="none" stroke-width=".8"/>'+spark(108,42,12)+spark(88,59,4)+spark(128,59,4)+dot(108,23,2,gold)+dot(108,64,1.8,gold);
+c+=arch+group('translate(216 346) rotate(180)',arch);
+c+=group('translate(108 173)',seq(64,i=>group('rotate('+i*5.625+')','<path d="M0 -74V-'+(i%4===0?60:69)+'" stroke="'+gold+'" stroke-width="'+(i%4===0?1.25:.65)+'"/>'))+ring(0,0,61,gold,1.3)+ring(0,0,56,'#fce3a873'));
+c+=group('translate(108 173)',seq(8,i=>group('rotate('+i*45+') translate(0 -81)',dot(0,0,5,colors[0])+spark(0,0,i%2?6:9))));
+c+=spark(46,83,7)+spark(170,83,7)+spark(46,263,7)+spark(170,263,7);
+c+=group('translate(108 173)',front?animal(pet):emblem(kind));
+return c+'</svg>'
+}
+function animal(i){
+const fur=['#f9dfed','#ed9560','#c28d78','#c4774d','#b0bcec','#e7af6d','#b29793','#faeed1','#b47258','#8fa2d4','#ffda85','#ccdfea'][i];
+const ear=['M-25 -18C-53 -70 -15 -79 -10 -23','M-32 -5L-39 -43Q-38 -49 -11 -26','M-34 -7L-38 -38L-9 -24','M-24 -10Q-56 -12 -47 -29Q-25 -28 -21 -19','M-33 -4L-35 -44L-9 -24','M-34 -3Q-48 -52 -13 -21','M-19 -21Q-50 -39 -50 -6Q-44 20 -28 17','M-27 -8L-31 -28L-9 -18','M-19 -17L-20 -33L-9 -26','M-28 -7L-30 -31L-7 -20','M-26 -17Q-43 -38 -21 -39L-9 -22','M-26 -18L-30 -39L-9 -24'][i];
+let mirror=p=>p+group('scale(-1 1)',p);
+let bird=[2,7,9].includes(i);
+let head=mirror('<path fill="'+fur+'" d="'+ear+'Z"/>');
+if([6,8,11].includes(i))head=mirror(dot(-26,-22,14,fur)+dot(-26,-22,8,'#b76d72'));
+if(i===3)head+=mirror('<path d="M-14 -16Q-18 -40 -25 -47M-20 -35L-32 -39M-22 -39L-19 -48" fill="none" stroke="'+gold+'" stroke-width="4" stroke-linecap="round"/>');
+if(i===0)head+=mirror('<path fill="#e998af" d="M-24 -18Q-38 -57 -27 -52Q-20 -50 -14 -20Z"/>');
+if([1,4,5,10].includes(i))head+=mirror('<path d="M-30 -17L-32 -34L-18 -21Z" fill="#ca6b6f"/>');
+if(i===7||i===9)head='';
+head+='<path fill="'+fur+'" d="M-36 5C-35 -41 35 -41 36 5C42 47 -42 47 -36 5Z"/>';
+if(bird)head+=mirror(dot(-14,1,16,'#fff0d1'));
+if(i===1||i===5)head+='<path d="M-36 1Q-9 3 0 19Q9 3 36 1Q38 34 0 36Q-38 34 -36 1" fill="#ffe8c4"/>';
+if(i===6)head+=mirror('<ellipse cx="-14" cy="3" rx="13" ry="10" fill="#5a4051"/>');
+if([8,11].includes(i))head+='<ellipse cx="0" cy="15" rx="16" ry="12" fill="#ffeacb"/>';
+if(i===3)head+=mirror(dot(-8,-10,2.8,light)+dot(-18,-13,2,light));
+if(i===4)head+=mirror('<path d="M-19 13L-44 9M-19 16L-42 20" stroke="#f5e3c8" stroke-width="1.5"/>');
+if(i===5)head+=mirror('<path d="M-10 -23Q-15 -18 -10 -9Q-5 -17 -5 -24Z" fill="#8c5144"/>');
+if(i===10)head+=mirror('<path d="M-30 -10L-23 -7L-32 -4M-29 20L-20 19L-24 23M-12 -25L-9 -14L-6 -26" fill="#ac552c"/>');
+if(i===9)head+='<path d="M0 -21Q-21 -43 -3 -35Q20 -47 7 -22" fill="#a2d5ee"/>';
+if(i===7)head+='<path d="M0 -29Q16 -47 12 -29" fill="'+fur+'"/>';
+head+=mirror(dot(-14,3,bird?7:4.5,ink)+dot(-15,1,1.5,'#fff')+'<ellipse cx="-24" cy="12" rx="5.2" ry="2.8" fill="#f5828e" opacity=".75"/>');
+head+=bird?'<path d="M-6 11L0 7L6 11L0 18Z" fill="#ea9842"/>':'<path d="M-5 10Q0 7 5 10Q0 17 -5 10Z" fill="'+ink+'"/><path d="M-7 15Q-4 20 0 15Q4 20 7 15" stroke="'+ink+'" fill="none" stroke-width="1.8" stroke-linecap="round"/>';
+return head+spark(0,40,7)+spark(40,-21,5)
+}
+
+const cardsData=[
+// 名前、図鑑、色、総合・恋愛・友情・勉強、今日のひとつ
+['月のうさぎ','月明かりの小道で、小さな音を聞き分ける。言葉になる前の気持ちを見つけるのが得意。','桜色','#ffb7cd',
+'小さな発見が次の楽しみを連れてくる日。いつもの道を少しだけゆっくり歩くと、今まで気づかなかった景色に出会えそう。',
+'気になる人の何気ないひとことに、会話の糸口がありそう。相手の好きなものについて、もう少し聞いてみて。',
+'前に友達が話していたことを覚えている？ 「あれ、どうなった？」と聞くと、話が弾みそう。',
+'自分の声がいい先生になりそう。覚えたいことを声に出してみると、あいまいなところが見えてきます。',
+'静かに耳をすませて、音を３つ見つけよう。'],
+['夕焼けぎつね','夕暮れの分かれ道で、いつもと違う方を選ぶ。道草の名人で、木の実の隠し場所をいくつも知っている。','あんず色','#ffab6c',
+'予定のすき間に、思いがけない楽しみが見つかるかも。いつもなら選ばないものをひとつ試してみて。',
+'いつもと違う一面が魅力になる日。好きな音楽や最近夢中になったことを、気取らず話してみよう。',
+'遊びの提案はあなたから。いつものメンバーでも、場所やルールを少し変えると新しい笑い話が生まれそう。',
+'行き詰まったら別の道から。図を描いたり、答えから逆にたどったりすると、手がかりが見えてきそう。',
+'いつもと違う色のペンを使ってみよう。'],
+['宵のふくろう','大きな木のてっぺんに住む森の物知り。眠る前にひとつだけ、新しいことを覚える。','すみれ色','#b4a1ed',
+'答えを急がない方がうまくいく日。少し時間を置いてもう一度見たとき、見落としていたヒントに気づけそう。',
+'返事を何度も書き直すより、最初に伝えたかったことを大切に。飾らない短い言葉に気持ちが宿ります。',
+'今日は聞き上手になれそう。友達が悩んでいるときは、答えを出す前に、最後まで話を聞いてみて。',
+'昨日わからなかったところが、すっとつながるかも。最初に引っかかった一行だけ、もう一度読み返してみよう。',
+'今日おもしろかったことを一行だけ書こう。'],
+['朝露のしか','夜明け前に森の泉へやってくる。角の先に光る朝露は、新しい旅の目印。','若草色','#b5d989',
+'新しいことを始めるのにぴったりの日。前から気になっていたことに、まず５分だけ時間を使ってみて。',
+'背伸びをしなくても、あなたの丁寧な振る舞いが伝わりそう。目が合ったときは、笑顔で挨拶を。',
+'まだあまり話したことのない人と、意外な共通点が見つかりそう。近くの人にひとこと声をかけてみて。',
+'初めて見る問題と仲良くなる日。まず「わかっていること」と「知りたいこと」を分けて書いてみよう。',
+'窓を開けて、空の色を確かめよう。'],
+['夜風のねこ','三日月の屋根で昼寝をする気まぐれな旅人。風向きが変わると、次の行き先を決める。','空色','#8ad4fb',
+'自分のペースを取り戻す日。やることが多いときほど、ひとつ終えたらのんびりする時間をつくってみて。',
+'好きなことに夢中な姿が魅力的な日。誰かに合わせようと頑張りすぎず、自分の楽しみも大切に。',
+'一緒にいて無言でも落ち着く人が、今日の相棒。隣でそれぞれ好きなことをする時間を楽しめそう。',
+'気分転換が効きそうな日。同じところでつまずいたら、座る場所を変えてもう一度考えてみて。',
+'肩の力を抜いて、ねこのように伸びをしよう。'],
+['木の実りす','森じゅうに宝物を隠しては、春になるたびに新しい芽を見つける。小さな積み重ねの守り手。','はちみつ色','#ffcc61',
+'前に少しずつ続けていたことが役立つ日。途中でしまっていたノートや道具を、もう一度開いてみて。',
+'小さな心配りがうれしい会話につながりそう。相手が頑張っていたことを、具体的にひとつほめてみて。',
+'昔の写真や思い出の品が会話のきっかけに。友達と「あのときさ」と話せば、懐かしい気持ちになれそう。',
+'短く区切るとどんどん進めそう。大きな課題は、小さな問題３つに分けて、いちばん簡単なところから。',
+'机の上のものを３つだけ片づけよう。'],
+['こだまたぬき','洞窟で自分の声と歌う、森の人気者。おもしろい音を見つけると、すぐにまねをする。','くるみ色','#c39778',
+'楽しい気分が周りに広がる日。ちょっとした失敗も、笑える話に変わるかも。気楽にいこう。',
+'上手に話そうとしなくても大丈夫。最近思わず笑った出来事を話すと、お互いの緊張がほどけそう。',
+'友達と笑いのつぼがぴったり合いそう。二人だけに通じる合言葉や、新しい遊びが生まれるかも。',
+'人に説明するとよくわかる日。覚えたことを、小さい子にも伝わる短い言葉にしてみよう。',
+'好きな言葉を、違う声で２回言ってみよう。'],
+['雪のことり','雪の降る朝に、まっさらな地面に最初の足跡をつける。小さくても勇気は人一倍。','雪色','#fffdf2',
+'やり直したかったことに、もう一度挑戦できそう。前と同じやり方にこだわらず、まっさらな気持ちで始めよう。',
+'気持ちを伝えるなら、何気ない挨拶から。長い話をしなくても、笑顔のひとことが明日につながりそう。',
+'ちょっと気まずかった相手とも、自然に話せるきっかけがありそう。まずはいつも通りの挨拶を。',
+'白い紙が味方になる日。本を閉じて、覚えていることだけを書き出すと、次に何を学べばよいか見えてきそう。',
+'白い紙に、今の気分を絵で描いてみよう。'],
+['森のこぐま','木陰のベンチでひと休みするのが大好き。疲れた仲間には、お気に入りの場所をそっとゆずる。','珊瑚色','#fc8c84',
+'少し余白をつくりたい日。あれもこれもと欲張らず、今日できたらうれしいことをひとつ決めてみよう。',
+'安心できる時間が距離を縮めそう。特別な話題を探すより、今日の出来事をゆっくり話してみて。',
+'誰かに頼ることで仲が深まるかも。困ったら、友達の得意なことをひとつ教えてもらおう。',
+'量より丁寧さが大切な日。新しい問題を増やすより、前に間違えた１問をじっくり解くのがおすすめ。',
+'好きな飲み物で、ひと休みしよう。'],
+['空わたりの青い鳥','遠くの湖と森を行き来する手紙の配達人。翼の裏には、まだ見ぬ場所の地図がある。','群青色','#678ef5',
+'うれしい知らせのきっかけは、あなたのひとことかも。気になっていた人に、久しぶりに声をかけてみて。',
+'自然に言葉が出てきそうな日。「一緒に行ってみたいな」と思った場所があれば、話題にしてみよう。',
+'離れていても楽しい気持ちを分け合える日。最近見つけたおもしろいものを、友達に教えてあげよう。',
+'別の分野にヒントがありそう。今学んでいることが、身近な何に使われているか探してみよう。',
+'誰かに「ありがとう」をひとつ届けよう。'],
+['ひだまりの山ねこ','日なたを追いかけて木々を飛び移る。次の枝を見極めるときだけ、ぴたりと動きを止める。','たんぽぽ色','#ffe869',
+'思い切って一歩進めそうな日。迷っていたことは、まず小さく試してみて。最初の一歩が自信になりそう。',
+'気になる人と話すチャンスに気づけそう。相手の好きな話題が出たら、素直な質問をひとつしてみよう。',
+'今日はあなたの得意なことが友達の役に立ちそう。「手伝おうか？」のひとことから始めてみて。',
+'少し難しい問題に手が届きそう。最初の５分は答えを見ずに、自分の予想を立ててみよう。',
+'今日できたことを、ひとつ声に出してみよう。'],
+['星降るしろくま','北の空から星が降る夜だけ、森に姿を見せる。大きな手のひらで、みんなの願いを受け止める。','薄荷色','#94e6d0',
+'遠いと思っていた目標に、近道が見つかるかも。かなえたいことをひとつ選んで、今日できることを考えてみて。',
+'どんな時間を一緒に過ごしたいか、想像してみよう。自分の本当の気持ちに気づけそうな日です。',
+'みんなで考えたことが形になりそう。友達と次にやりたいことを出し合って、ひとつ予定を決めてみよう。',
+'点と点がつながる日。最近学んだことを３つ書いて、関係がありそうなものを線で結んでみて。',
+'今夜、空を見上げて願いごとをひとつ。']
+];
+const topics=['総合運','恋愛運','友情運','勉強運'];
+const paths=['M12 2L15 8.5L22 9.5L17 14.5L18 22L12 18L6 22L7 14.5L2 9.5L9 8.5Z','M12 21C-9 7 6 -2 12 7C18 -2 33 7 12 21Z','M9 13a4 4 0 1 0 0 -8a4 4 0 1 0 0 8ZM2 21Q2 14 9 14Q16 14 16 21M16 5C21 5 21 12 16 13M17 15Q22 16 22 21','M3 4Q8 3 12 6Q16 3 21 4V20Q16 19 12 22Q8 19 3 20ZM12 6V22'];
+const symbols=['月','太陽','星'];
+const key='hoshiyomi-forest-v1';
+const modal=$('modal');
+let found=new Set(),persist=true,theme=0,hand=[],busy=false,last=null;
+function readBook(){
+try{let items=JSON.parse(localStorage.getItem(key)||'[]');if(Array.isArray(items))for(let i of items)if(Number.isInteger(i)&&i>=0&&i<12)found.add(i)}
+catch{persist=false}
+}
+function record(i){
+readBook();let unlocked=!found.has(i);found.add(i);
+try{localStorage.setItem(key,JSON.stringify([...found]));persist=true}catch{persist=false}
+count();return unlocked
+}
+function count(){$('total').textContent=found.size+' / 12'}
+function day(){
+let now=new Date();
+$('date').innerHTML='<svg viewBox="0 0 40 40" aria-hidden="true">'+group('translate(19 20) scale(.47)',emblem(0))+'</svg>'+(now.getMonth()+1)+'月'+now.getDate()+'日（'+'日月火水木金土'[now.getDay()]+'）'
+}
+function sample(arr){return arr[Math.floor(Math.random()*arr.length)]}
+function mix(arr){let a=arr.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function deal(){
+let pool=cardsData.map((_,i)=>i),newOnes=pool.filter(i=>!found.has(i));
+let chosen=sample(newOnes.length?newOnes:pool.filter(i=>i!==last));
+let ids=mix([chosen,...mix(pool.filter(i=>i!==chosen&&i!==last)).slice(0,2)]);
+hand=ids.map(i=>({i,stars:sample([3,3,4,4,4,5,5]),num:1+Math.floor(Math.random()*9)}))
+}
+function lock(v){
+busy=v;
+document.querySelectorAll('header button,#ritual button').forEach(b=>b.disabled=v);
+$('ritual').classList.toggle('busy',v)
+}
+function motion(el,frames,duration,delay=0){
+if(!el.animate||!window.matchMedia||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return Promise.resolve();
+let a=el.animate(frames,{duration,easing:'cubic-bezier(.35,0,.2,1)',delay,fill:'both'});
+return a.finished ? a.finished.catch(()=>{}).then(()=>a) : Promise.resolve(a)
+}
+async function shuffleCards(){
+if(busy)return;
+lock(true);ambientTouch("mix");deal();
+$('hint').textContent='星を混ぜています…';
+let animations=await Promise.all([...$('deck').children].map((el,i)=>motion(el,[{transform:getComputedStyle(el).transform},{transform:'translateX('+((1-i)*110)+'%) rotate('+(i*6-6)+'deg)',offset:.4},{transform:'translateX('+((1-i)*115)+'%) rotate('+(6-i*6)+'deg)',offset:.64},{transform:getComputedStyle(el).transform}],650,35*i)));
+animations.forEach(a=>a?.cancel());$('hint').textContent='心ひかれるカードを１枚選んでね';lock(false)
+}
+function themeSelect(i){
+if(busy)return;
+theme=i;[...$('themes').children].forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
+}
+function reading({i,stars,num},unlocked){
+let r=cardsData[i];
+$('picture').innerHTML=(unlocked?'<span class="new">初めての出会い</span>':'')+art(i%3,'result',i);
+$('topic').textContent='今日の'+topics[theme];
+$('spirit').textContent=r[0];
+$('rating').setAttribute('aria-label','５つ星のうち'+stars+'つ');
+$('rating').innerHTML=seq(5,j=>'<svg class="'+(j>=stars?'dim':'lit')+'" viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[0]+'" fill="currentColor"/></svg>');
+$('message').textContent=r[4+theme];
+$('luck').innerHTML='<div><small>ラッキーカラー</small><strong><span class="dot" style="background:'+r[3]+'"></span>'+r[2]+'</strong></div><div><small>ラッキーナンバー</small><strong>'+num+'</strong></div>';
+$('quest').innerHTML='<b>今日のミッション</b>'+r[8]
+}
+async function reveal(j){
+if(busy||$('ritual').hidden)return;
+lock(true);ambientTouch("open",j);day();let card=hand[j],i=card.i;last=i;
+let buttons=[...$('deck').querySelectorAll('button')],selected=buttons[j];
+let animations=await Promise.all(buttons.map((b,k)=>motion(b,k===j?[{transform:'perspective(800px) rotateY(0)'},{transform:'perspective(800px) translateY(-5%) rotateY(90deg)'}]:[{opacity:1},{opacity:.16}],310)));
+selected.innerHTML=art(i%3,'flipped',i);
+let unlocked=record(i);reading(card,unlocked);
+let flip=await motion(selected,[{transform:'perspective(800px) rotateY(-90deg)'},{transform:'perspective(800px) translateY(-4%) rotateY(0) scale(1.08)',offset:.68},{transform:'perspective(800px) translateY(-4%) scale(1.08)'}],580);
+$('ritual').hidden=true;$('result').hidden=false;
+animations.forEach(a=>a?.cancel());flip?.cancel();selected.innerHTML=art(j,'cover'+j);
+lock(false);window.scrollTo(0,0);$('spirit').focus({preventScroll:true})
+}
+function restart(){
+if(busy)return;
+deal();day();$('result').hidden=true;$('ritual').hidden=false;
+window.scrollTo(0,0);$('themes').children[theme].focus({preventScroll:true})
+}
+function openModal(title,html){
+$('mtitle').textContent=title;$('content').innerHTML=html;
+if(!modal.open)modal.showModal();modal.scrollTop=0;$('close').focus({preventScroll:true})
+}
+function book(){
+if(busy)return;
+readBook();count();
+let text=found.size===12?'12種類すべての仲間に出会いました！':found.size===0?'カードを選ぶと、出会った仲間がここに残ります。':'出会った仲間をタップすると紹介が読めます。';
+openModal('森の図鑑　'+found.size+' / 12','<p class="counter">'+text+'</p><div class="album">'+seq(12,i=>'<button '+(!found.has(i)?'disabled':'')+'>'+art(i%3,'entry'+i,found.has(i)?i:-1)+(found.has(i)?cardsData[i][0]:'？？？')+'</button>')+'</div><p class="feedback">'+(persist?'このブラウザに出会いを記録しています。':'この環境ではページを閉じると記録が消えます。')+'</p>');
+$('content').querySelectorAll('.album button').forEach((b,i)=>{if(found.has(i))b.onclick=()=>detail(i)})
+}
+function detail(i){
+let r=cardsData[i];openModal('森の図鑑　No. '+String(i+1).padStart(2,'0'),'<div class="detail">'+art(i%3,'detail',i)+'<div><h3>'+r[0]+'</h3><p>'+r[1]+'</p><button id="back" class="btn">図鑑にもどる</button></div></div>');$('back').onclick=book
+}
+function help(){
+if(busy)return;
+openModal('遊び方','<p><b>１　テーマを選ぶ</b><br>総合運、恋愛運、友情運、勉強運の中から、今日気になるテーマをタップします。</p><p><b>２　カードを１枚めくる</b><br>月・太陽・星のどれかを選ぶと、森の仲間があなたにメッセージを届けます。迷ったらシャッフルで配り直せます。</p><p><b>３　森の図鑑を集める</b><br>仲間は全部で12種類。まだ出会っていない仲間がいれば、毎回３枚の中に必ず１枚は隠れています。</p><p><b>音楽と効果音</b><br>最初にテーマ、シャッフル、カードのどれかをタップすると「星のしずく」が流れます。右上の音符で一時停止、音量調整、曲の変更ができます。画面を離れると音楽は一時停止します。</p><p>１日に何度でも遊べるランダムな占いです。星の数や結果は遊びとして楽しんでください。</p>')
+}
+function drawSky(){
+$('sky').innerHTML=sky(Math.max(320,window.innerWidth),Math.max(320,window.innerHeight));
+let rnd=rng(155);
+$('stars').innerHTML=seq(31,i=>'<i style="top:'+rnd()*84+'%;left:'+rnd()*99+'%;animation-delay:-'+rnd()*6+'s"></i>')
+}
+// 星のしずく — 6/8, 32 measures. Times are measured in eighth notes.
+// Each line is [bass and harp voicing, melody (offset, pitch, held eighths)].
+function starlightScore(){
+const F=[41,53,60,64,69,72],C=[40,52,55,60,64,71],A=[45,52,55,60,64,71],
+ G=[43,50,55,60,62,69],D=[38,50,57,60,65,76],E=[40,52,55,59,64,67],
+ B=[47,50,55,59,62,67],L=[36,48,55,60,64,74],H=[41,53,57,62,67,72],
+ J=[43,50,55,59,62,69],K=[45,52,57,60,64,67],N=[38,50,57,62,65,72];
+return [
+ [F,[.5,76,2, 2.5,72,.7, 3.5,79,2]],
+ [C,[1,74,1, 2,72,3]],
+ [A,[0,71,1.5, 1.5,72,1, 3,76,2.5]],
+ [G,[.5,69,3.5, 5,67,.75]],
+ [D,[0,69,2, 2,72,1, 3,77,2, 5,76,.7]],
+ [E,[0,74,2.5, 3.5,71,1, 4.5,67,1]],
+ [H,[0,69,1.5, 1.5,72,2, 4,74,1]],
+ [J,[0,71,3.5]],
+ [F,[.5,76,2, 2.5,72,.7, 3.5,79,2]],
+ [C,[.5,83,1, 1.5,81,1, 3,79,2.7]],
+ [K,[0,76,1, 1.5,72,1, 3,74,1.5, 4.5,76,.8]],
+ [B,[0,67,4]],
+ [D,[.5,65,1, 1.5,69,1.4, 3,72,1, 4,76,1.5]],
+ [G,[0,74,2, 2,69,1, 3.5,67,2]],
+ [L,[0,64,1, 1,67,1, 2,71,1, 3,72,2.8]],
+ [L,[]],
+ [K,[0,72,1, 1.5,76,1, 3,81,2.5]],
+ [E,[0,79,2, 2.5,76,1, 4,71,1.5]],
+ [F,[0,72,1, 1,74,1, 2,76,1, 3,79,2, 5,81,.8]],
+ [L,[0,84,4]],
+ [N,[.5,81,1, 1.5,77,1, 3,76,1.5, 4.5,74,1]],
+ [A,[0,72,2, 2,71,1, 3,69,2]],
+ [H,[0,67,2.5, 3,69,1, 4.5,72,1]],
+ [J,[0,74,3, 4,67,1.5]],
+ [F,[.5,76,2, 2.5,72,.7, 3.5,79,2]],
+ [C,[1,74,.9, 2,72,2, 4.5,67,1]],
+ [K,[0,69,1.5, 1.5,72,1, 3,76,2.5]],
+ [G,[.5,74,3.5, 5,72,.75]],
+ [D,[0,69,2, 2,65,1, 3,64,1.5, 4.5,62,1.3]],
+ [J,[0,67,2, 2,69,1, 3,71,2.5]],
+ [L,[0,74,1, 1.5,72,3.5]],
+ [L,[3,67,1.8]]
+]
+}
+function renderStarlight(){
+ const rate=24000,step=9000,score=starlightScore(),length=score.length*step*6;
+ const left=new Float32Array(length),right=new Float32Array(length);
+ const voices=new Map(),tau=2*Math.PI;
+ function tone(voice,n){
+  let key=voice*128+n;
+  if(voices.has(key))return voices.get(key);
+  const hz=440*2**((n-69)/12),wave=new Float32Array(rate*4);
+  // Soft hammer, harp, bowed harmonics, or a distant metal tine.
+  const [attack,decay,partials]=[
+   [.012,1.03,[[1,1],[2.001,.23],[3.008,.093],[4.018,.027],[1.003,.23]]],
+   [.009,.71,[[1,.82],[2.002,.35],[3,.15],[4.009,.038],[5.01,.02]]],
+   [.59,6,[[.997,.53],[1.003,.53],[2,.135],[3.001,.05]]],
+   [.022,.89,[[1,.82],[2.007,.14],[2.98,.04],[4.11,.025]]]
+  ][voice];
+  for(const [ratio,amp] of partials){
+   let angle=tau*hz*ratio/rate,cos=2*Math.cos(angle),a=0,b=Math.sin(angle),vol=amp;
+   const factor=Math.exp(-(1+(ratio-1)*.65)/(rate*decay));
+   for(let k=0;k<wave.length;k++){wave[k]+=a*vol;let c=cos*b-a;a=b;b=c;vol*=factor}
+  }
+  let att=1,fade=Math.exp(-3/(rate*attack));
+  for(let k=0;k<wave.length;k++){wave[k]*=1-att;att*=fade}
+  voices.set(key,wave);return wave
+ }
+ function note(v,n,at,dur,amp,pan){
+  const x=tone(v,n),start=Math.round(at*step),held=Math.round(dur*step),tail=v===2?30000:18000;
+  const stop=Math.min(x.length,held+tail),level=amp*2**((65-n)/42);
+  let a=level*Math.sqrt(.5-.5*pan),b=level*Math.sqrt(.5+.5*pan),idx=start%length;
+  for(let k=0;k<stop;k++){
+   let env=k<=held?1:1-(k-held)/tail;let sample=x[k]*env*env;
+   left[idx]+=sample*a;right[idx]+=sample*b;if(++idx===length)idx=0
+  }
+ }
+ score.forEach(([v,m],i)=>{
+  const start=i*6,dynamics=1+.115*Math.sin(1.6*i)+(i>=16&&i<22?.08:0);
+  note(1,v[0],start,5,.103,-.09);
+  for(let j=2;j<=4;j++)note(2,v[j],start+.005*j,5.25,.034*(i===31?.70:1),(j-3)*.49);
+  let harp=[[1,2,4,3,2],[2,3,4,5,3],[1,3,2,4,3],[2,4,3,2,1]][i%4];
+  harp.forEach((k,j)=>{
+   if((j===4&&i%2===0)||(i===31&&j>1))return;
+   note(1,v[k],start+1+j+[.015,.023,-.008,.01,.025][j],2.7,[.037,.047,.056,.039,.031][j],j%2?.36:-.34)
+  });
+  for(let j=0;j<m.length;j+=3){
+   let [p,n,d]=m.slice(j,j+3);
+   note(0,n,start+p+.016+.013*Math.sin(i+j),d,.117*dynamics*(d<=1?.81:1),.085);
+   if((i%4===0&&j===0)||(i===19&&j===0)||i===15)note(3,n+12,start+p+.053,2,.027,-.3)
+  }
+  if(i%8===7)note(3,v[4]+12,start+4.5,2.4,.035,.27)
+ });
+ // A circular stereo echo and short diffuse reflections keep the bar line continuous.
+ for(const [offset,amount] of [[.067,.11],[.121,.092],[.185,.066],[.5625,.18],[.852,.069],[1.125,.052]]){
+  const delay=Math.round(rate*offset),l=left.slice(-delay),r=right.slice(-delay);
+  for(let i=length-1;i>=0;i--){
+   left[i]+=amount*(i<delay?r[i]:right[i-delay]);right[i]+=amount*(i<delay?l[i]:left[i-delay])
+  }
+ }
+ return {left,right,rate}
+}
+// 星のしずく is performed by the game. Imported local music remains optional.
+const player=$('bgm'),fileInput=$('musicfile'),audioButton=$('musicBtn');
+const embeddedTrack=player.getAttribute('src')||'';
+const plainGame=embeddedTrack?'':'<!doctype html>\n'+document.documentElement.outerHTML;
+let ac,media,gainNode,selectedTrack=null,trackURL='',soundPanel=false,fx=true,volume=.54,wants=true,interacted=false,warning='',pending=0;
+let nativeScore=!embeddedTrack,scoreData=null,scoreBuffer=null,source=null,scoreBus=null,position=0,startAt=0;
+const prefsKey='hoshiyomi-audio-v2';
+const playing=()=>nativeScore?!!source:!player.paused;
+function rememberSound(){
+try{localStorage.setItem(prefsKey,JSON.stringify({fx,volume,muted:!wants}))}catch{}
+}
+function setupMusic(){
+try{
+ const pref=JSON.parse(localStorage.getItem(prefsKey)||'{}');
+ fx=pref.fx!==false;volume=typeof pref.volume==='number'?Math.max(0,Math.min(1,pref.volume)):.54;
+ wants=pref.muted!==true
+}catch{}
+audioButton.onclick=showSound;
+fileInput.onchange=()=>{let f=fileInput.files[0];if(!f)return;fileInput.value='';useSong(f)};
+player.onplaying=()=>{warning='';paintSound()};player.onpause=paintSound;
+player.onerror=()=>{if(!nativeScore&&player.getAttribute('src')){warning='曲を読み込めませんでした。内蔵曲に戻すか、別の曲をお試しください。';wants=false;paintSound()}};
+modal.addEventListener('close',()=>{soundPanel=false});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)suspendSong();else continueSong()});
+window.addEventListener('pagehide',suspendSong);window.addEventListener('pageshow',continueSong);
+if(wants&&nativeScore&&window.requestIdleCallback)window.requestIdleCallback(()=>{
+ if(!scoreBuffer&&!scoreData&&nativeScore&&!document.hidden)scoreData=renderStarlight()
+});
+setLevel()
+}
+function readyAudio(){
+try{
+ const AudioEngine=window.AudioContext||window.webkitAudioContext;
+ if(!AudioEngine)return;
+ if(!ac)ac=new AudioEngine();
+ if(ac.state!=='running')ac.resume().catch(()=>{});
+ if(!gainNode){gainNode=ac.createGain();gainNode.connect(ac.destination)}
+ if(!nativeScore&&!media){
+ media=ac.createMediaElementSource(player);media.connect(gainNode)
+ }
+ setLevel()
+}catch{setLevel()}
+}
+function setLevel(){
+if(gainNode)gainNode.gain.setTargetAtTime(volume,ac.currentTime,.025);
+player.volume=media?1:volume
+}
+function currentSecond(){
+ return source?Math.max(0,ac.currentTime-startAt)%scoreBuffer.duration:position
+}
+function startScore(){
+ if(source)return;
+ if(!ac||!gainNode)throw Error('No audio output');
+ if(!scoreBuffer){
+  let data=scoreData||renderStarlight();
+  const buf=ac.createBuffer(2,data.left.length,data.rate);
+  buf.getChannelData(0).set(data.left);buf.getChannelData(1).set(data.right);
+  scoreBuffer=buf;scoreData=null
+ }
+ const t=ac.currentTime+.012;
+ const bus=ac.createGain(),node=ac.createBufferSource();
+ bus.gain.setValueAtTime(0,t);bus.gain.linearRampToValueAtTime(1.48,t+.15);
+ bus.connect(gainNode);node.buffer=scoreBuffer;node.loop=true;node.connect(bus);
+ node.onended=()=>{node.disconnect();bus.disconnect()};
+ node.start(t,position);
+ startAt=t-position;scoreBus=bus;source=node;warning=''
+}
+function pauseMusic(immediate=false){
+ ++pending;
+ if(source){
+  const t=ac.currentTime;
+  position=currentSecond();
+  scoreBus.gain.cancelScheduledValues(t);
+  scoreBus.gain.setTargetAtTime(0,t,.016);
+  source.stop(t+(immediate?0:.092));
+  source=null;scoreBus=null
+ }
+ if(!player.paused)player.pause();paintSound()
+}
+function playSong(){
+ const ticket=++pending;
+ const fail=()=>{if(ticket===pending){wants=false;warning='再生を開始できませんでした。音符の「再生」をタップしてください。';paintSound()}};
+ try{if(nativeScore)startScore();else if(player.getAttribute('src'))player.play()?.catch(fail)}catch{fail()}
+ paintSound()
+}
+function suspendSong(){
+ pauseMusic(true);if(ac&&ac.state==='running')ac.suspend().catch(()=>{})
+}
+function continueSong(){
+ if(!document.hidden&&interacted&&wants&&!playing()){readyAudio();playSong()}
+}
+function chime(kind,index=0){
+ if(!ac||!fx||!volume||!gainNode)return;
+ try{
+  const t=ac.currentTime,at=currentSecond();
+  const harmony=starlightScore();
+  // Three responses to a revealed card: descending moon, rising sun, leaping star.
+  const response=[[[0,4,0],[.32,3,0],[.71,2,0]],[[0,2,0],[.21,3,0],[.43,4,0],[.74,5,0]],[[0,3,0],[.18,2,12],[.53,4,0],[.88,3,12]]];
+  const events=kind==='open'?response[index]:kind==='mix'?[[0,2,0],[.105,3,0],[.21,4,0]]:[[0,2+index,0]];
+  events.forEach(([delay,k,oct],j)=>{
+   const voicing=harmony[nativeScore&&source?Math.floor((at+delay)/2.25)%harmony.length:0][0];
+   const base=440*2**((voicing[k]+12+oct-69)/12);
+   const decay=kind==='open'?1.68:kind==='mix'?.73:.63;
+   const level=(kind==='open'?.086:.068)*(.89**j)*Math.min(1,800/base);
+   [1,2.012,2.743,4.13].forEach((ratio,i)=>{
+    if(base*ratio>=ac.sampleRate*.46)return;
+    const osc=ac.createOscillator(),env=ac.createGain(),begin=t+delay,end=begin+decay/(1+i*.5);
+    osc.frequency.value=base*ratio;
+    env.gain.setValueAtTime(0,begin);env.gain.linearRampToValueAtTime(level*[1,.19,.08,.032][i],begin+.018);
+    env.gain.exponentialRampToValueAtTime(.00002,end);osc.connect(env);env.connect(gainNode);
+    osc.onended=()=>{osc.disconnect();env.disconnect()};osc.start(begin);osc.stop(end+.01)
+   })
+  })
+ }catch{}
+}
+function ambientTouch(kind,index=0){
+ interacted=true;if(!fx&&!wants)return;
+ readyAudio();if(wants&&!playing())playSong();chime(kind,index)
+}
+function useSong(file){
+ pauseMusic();if(trackURL)URL.revokeObjectURL(trackURL);
+ nativeScore=false;selectedTrack=file;trackURL=URL.createObjectURL(file);player.src=trackURL;
+ warning='';wants=true;interacted=true;readyAudio();playSong();rememberSound()
+}
+function restoreScore(){
+ pauseMusic();nativeScore=true;selectedTrack=null;
+ player.removeAttribute('src');player.load();
+ if(trackURL){URL.revokeObjectURL(trackURL);trackURL=''}
+ warning='';wants=true;interacted=true;readyAudio();playSong();rememberSound()
+}
+function paintSound(){
+ audioButton.classList.toggle('playing',playing());
+ if(!soundPanel||!modal.open||!$('toggleSong'))return;
+ $('songname').textContent=nativeScore?'星のしずく　・　オリジナル曲':selectedTrack?selectedTrack.name:'保存したBGM';
+ $('toggleSong').textContent=playing()?'一時停止':'再生';
+ $('original').hidden=nativeScore;
+ $('saveGame').hidden=!selectedTrack||!plainGame;
+ $('fxToggle').textContent=fx?'オン':'オフ';$('fxToggle').setAttribute('aria-pressed',String(fx));
+ $('soundInfo').textContent=warning||(nativeScore?'１周72秒。月・太陽・星のカードをめくると、それぞれ違う鈴の音が曲に重なります。':selectedTrack?'選んだ曲は端末内で再生します。':'テーマやカードをタップすると音楽が流れます。');
+ $('volText').textContent=Math.round(volume*100)+'%'
+}
+function showSound(){
+ soundPanel=true;
+ openModal('音楽と効果音','<div id="soundPanel"><b>背景音楽</b><div id="songname"></div><div class="soundbuttons"><button id="toggleSong" class="btn primary"></button><button id="chooseSong" class="btn">曲を変更</button></div><button id="original" class="btn" style="width:100%;margin-top:14px">「星のしずく」に戻す</button><div class="soundrow"><label for="volume">音量<input id="volume" type="range" min="0" max="100" value="'+Math.round(volume*100)+'"></label><span id="volText"></span></div><hr><div class="soundrow"><span>カードの鈴の音</span><button class="btn" id="fxToggle"></button></div><p id="soundInfo" role="status"></p><button class="btn" id="saveGame">音楽入りのHTMLを保存</button></div>');
+ $('chooseSong').onclick=()=>fileInput.click();
+ $('original').onclick=restoreScore;
+ $('toggleSong').onclick=()=>{
+  interacted=true;warning='';
+  if(!playing()){wants=true;readyAudio();playSong()}else{wants=false;pauseMusic()}
+  rememberSound();paintSound()
+ };
+ $('volume').oninput=e=>{volume=Number(e.target.value)/100;setLevel();rememberSound();paintSound()};
+ $('volume').onchange=()=>{if(!playing()&&fx){readyAudio();chime('pick')}};
+ $('fxToggle').onclick=()=>{fx=!fx;if(fx){readyAudio();chime('open')}rememberSound();paintSound()};
+ $('saveGame').onclick=saveGame;paintSound()
+}
+function saveGame(){
+if(!selectedTrack||!plainGame)return;
+let reader=new FileReader(),button=$('saveGame'),file=selectedTrack;
+button.disabled=true;button.textContent='保存の準備中…';
+const done=()=>{button.disabled=false;button.textContent='音楽入りのHTMLを保存'};
+reader.onerror=()=>{done();warning='曲を読み込めませんでした。';paintSound()};
+reader.onload=()=>{
+ try{
+ const encoded=String(reader.result).split(',')[1];
+ const mime=/^audio\/[a-z0-9.+-]+$/i.test(file.type)?file.type:'audio/mpeg';
+ const doc=plainGame.replace('<audio id="bgm"',()=>'<audio id="bgm" src="data:'+mime+';base64,'+encoded+'"');
+ const dest=URL.createObjectURL(new Blob([doc],{type:'text/html;charset=utf-8'}));
+ const a=document.createElement('a');a.href=dest;a.download='Hoshiyomi-Music.html';document.body.append(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(dest),60000);
+ warning='保存したHTMLには選んだ曲が含まれます。公開する場合は、ご自身で公開できる音源をお使いください。'
+ }catch{warning='保存できませんでした。小さいファイルをお試しください。'}
+ done();paintSound()
+};
+reader.readAsDataURL(file)
+}
+
+function init(){
+setupMusic();
+let deco='<svg viewBox="0 0 86 52" class="twin" aria-hidden="true">'+spark(28,26,10)+spark(11,16,3)+spark(40,12,4)+'<path d="M45 27Q56 36 80 26Q59 30 45 27" fill="#f8d89a"/></svg>';
+$('title').insertAdjacentHTML('afterbegin',deco);$('title').insertAdjacentHTML('beforeend',deco);
+$('themes').innerHTML=seq(4,i=>'<button aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths[i]+'"/></svg>'+topics[i]+'</button>');
+[...$('themes').children].forEach((b,i)=>b.onclick=()=>{ambientTouch("pick",i);themeSelect(i)});
+$('deck').innerHTML=seq(3,i=>'<div class="slot"><button class="tarot" aria-label="'+symbols[i]+'のカードをめくる">'+art(i,'cover'+i)+'</button></div>');
+$('deck').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>reveal(i));
+$('again').onclick=restart;$('help').onclick=help;$('close').onclick=()=>modal.close();
+$('bookBtn').onclick=book;$('collect').onclick=book;$('shuffle').onclick=shuffleCards;
+let timer;
+window.addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(drawSky,160)});
+window.addEventListener('storage',()=>{readBook();count()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('ritual').hidden)day()});
+readBook();count();drawSky();day();themeSelect(0);deal()
+}
+init();
+</script>
+</body>
+</html>
